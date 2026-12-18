@@ -1,3 +1,4 @@
+
 # Close Google Chrome and Microsoft Edge
 
 $browsers = @("chrome", "msedge")
