@@ -1,17 +1,28 @@
-# Close Google Chrome and Microsoft Edge
+
+# Gracefully close Google Chrome and Microsoft Edge
 
 $browsers = @("chrome", "msedge")
 
 foreach ($browser in $browsers) {
-    $process = Get-Process -Name $browser -ErrorAction SilentlyContinue
 
-    if ($process) {
-        Write-Host "Closing $browser..."
-        Stop-Process -Name $browser -Force
+    $processes = Get-Process -Name $browser -ErrorAction SilentlyContinue |
+        Where-Object { $_.MainWindowHandle -ne 0 }
+
+    if ($processes) {
+        Write-Host "Closing $browser normally..."
+
+        foreach ($process in $processes) {
+            $null = $process.CloseMainWindow()
+        }
+
+        # Allow browsers time to shut down
+        Start-Sleep -Seconds 3
+
+        Write-Host "$browser close request sent."
     }
     else {
         Write-Host "$browser is not running."
     }
 }
 
-Write-Host "Browser closing operation completed."
+Write-Host "Operation completed."
