@@ -1,18 +1,36 @@
 
-# Close Google Chrome and Microsoft Edge
+# Close Google Chrome, Microsoft Edge, Mozilla Firefox, and Visual Studio Code
 
-$browsers = @("chrome", "msedge")
+$applications = @("chrome", "msedge", "firefox", "Code")
 
-foreach ($browser in $browsers) {
-    $process = Get-Process -Name $browser -ErrorAction SilentlyContinue
+foreach ($application in $applications) {
+    $process = Get-Process -Name $application -ErrorAction SilentlyContinue
 
     if ($process) {
-        Write-Host "Closing $browser..."
-        Stop-Process -Name $browser -Force
+        Write-Host "Closing $application..."
+        Stop-Process -Name $application -Force
     }
     else {
-        Write-Host "$browser is not running."
+        Write-Host "$application is not running."
     }
 }
 
-Write-Host "Browser closing operation completed."
+$shellApplication = New-Object -ComObject Shell.Application
+$shellWindows = $shellApplication.Windows()
+
+for ($i = $shellWindows.Count - 1; $i -ge 0; $i--) {
+    try {
+        $window = $shellWindows.Item($i)
+        $windowExecutable = [System.IO.Path]::GetFileName([string]$window.FullName)
+
+        if ($windowExecutable -ieq "explorer.exe") {
+            Write-Host "Closing File Explorer window..."
+            $window.Quit()
+        }
+    }
+    catch {
+        Write-Warning "Could not inspect or close a File Explorer window: $($_.Exception.Message)"
+    }
+}
+
+Write-Host "Application closing operation completed."
