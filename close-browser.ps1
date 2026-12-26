@@ -1,7 +1,7 @@
 
-# Close Google Chrome, Microsoft Edge, Mozilla Firefox, and Visual Studio Code
+# Close Google Chrome, Microsoft Edge, Mozilla Firefox, Visual Studio Code, and World Live Radio
 
-$applications = @("chrome", "msedge", "firefox", "Code")
+$applications = @("chrome", "msedge", "firefox", "Code", "RadioOnline")
 
 foreach ($application in $applications) {
     $process = Get-Process -Name $application -ErrorAction SilentlyContinue
