@@ -7,11 +7,7 @@ foreach ($application in $applications) {
     $process = Get-Process -Name $application -ErrorAction SilentlyContinue
 
     if ($process) {
-        Write-Host "Closing $application..."
         Stop-Process -Name $application -Force
-    }
-    else {
-        Write-Host "$application is not running."
     }
 }
 
@@ -24,13 +20,10 @@ for ($i = $shellWindows.Count - 1; $i -ge 0; $i--) {
         $windowExecutable = [System.IO.Path]::GetFileName([string]$window.FullName)
 
         if ($windowExecutable -ieq "explorer.exe") {
-            Write-Host "Closing File Explorer window..."
             $window.Quit()
         }
     }
     catch {
-        Write-Warning "Could not inspect or close a File Explorer window: $($_.Exception.Message)"
+        continue
     }
 }
-
-Write-Host "Application closing operation completed."
