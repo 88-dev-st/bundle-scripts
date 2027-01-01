@@ -2,6 +2,26 @@
 
 Set wsc = CreateObject("WScript.Shell")
 
+Set wmi = GetObject("winmgmts:\\.\root\cimv2")
+scriptName = Replace(WScript.ScriptName, "'", "''")
+instanceCount = 0
+
+Set processes = wmi.ExecQuery( _
+    "SELECT CommandLine FROM Win32_Process " & _
+    "WHERE Name = 'wscript.exe' OR Name = 'cscript.exe'")
+
+For Each proc In processes
+    If Not IsNull(proc.CommandLine) Then
+        If InStr(1, proc.CommandLine, scriptName, vbTextCompare) > 0 Then
+            instanceCount = instanceCount + 1
+        End If
+    End If
+Next
+
+If instanceCount > 1 Then
+    WScript.Quit
+End If
+
 Do
     If IsAllowedTime() Then
         ' Toggle Caps Lock twice (no visible change)
